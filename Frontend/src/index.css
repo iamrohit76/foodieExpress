@@ -1,0 +1,339 @@
+@import "tailwindcss";
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #fffaf5;
+  color: #252525;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  width: 100%;
+  flex: 1 0 auto;
+}
+
+main.admin-management-main {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 0%;
+}
+
+button {
+  cursor: pointer;
+}
+
+.footer-shell {
+  background-color: #111827;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgb(249 115 22 / 14%), transparent 38%),
+    radial-gradient(ellipse at 90% 10%, rgb(251 191 36 / 8%), transparent 32%),
+    linear-gradient(135deg, #1c1917 0%, #111827 58%, #1c1917 100%);
+  border-color: rgb(255 255 255 / 14%);
+  box-shadow:
+    0 2px 8px rgb(17 24 39 / 18%),
+    0 22px 54px rgb(17 24 39 / 24%),
+    0 48px 92px rgb(17 24 39 / 14%),
+    0 18px 46px rgb(249 115 22 / 12%);
+}
+
+.category-carousel {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.category-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.foods-category-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.foods-category-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.food-results-scroll,
+.food-filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #fdba74 transparent;
+}
+
+.food-results-scroll::-webkit-scrollbar,
+.food-filter-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.food-results-scroll::-webkit-scrollbar-thumb,
+.food-filter-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: #fdba74;
+}
+
+.delivery-map-marker {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 9999px;
+  color: white;
+  font: 800 13px/1 Arial, sans-serif;
+  box-shadow: 0 3px 12px rgb(17 24 39 / 30%);
+}
+
+.delivery-map-marker--restaurant {
+  background: #ea580c;
+}
+
+.delivery-map-marker--customer {
+  background: #2563eb;
+}
+
+.delivery-map-marker--partner {
+  width: 40px;
+  height: 40px;
+  border-color: white;
+  background: #16a34a;
+  font-size: 24px;
+}
+
+.checkout-location-marker {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  transform: rotate(-45deg);
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 0;
+  background: #f97316;
+  color: white;
+  box-shadow: 0 3px 12px rgb(17 24 39 / 30%);
+}
+
+.checkout-location-marker svg {
+  transform: rotate(45deg);
+}
+
+.restaurant-map-marker,
+.restaurant-coordinate-marker {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 9999px;
+  background: #ea580c;
+  color: white;
+  font: 800 17px/1 Arial, sans-serif;
+  box-shadow: 0 3px 12px rgb(17 24 39 / 30%);
+}
+
+.restaurant-map-marker {
+  width: 42px;
+  height: 42px;
+  transform: rotate(-45deg);
+  border-radius: 50% 50% 50% 0;
+  font-size: 15px;
+}
+
+.restaurant-map-marker span {
+  transform: rotate(45deg);
+}
+
+.foodie-map-marker {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+}
+
+.foodie-map-marker__pin {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 9999px;
+  background: #ea580c;
+  color: white;
+  font: 800 13px/1 Arial, sans-serif;
+  box-shadow: 0 3px 12px rgb(17 24 39 / 30%);
+}
+
+.foodie-map-marker--restaurant .foodie-map-marker__pin,
+.foodie-google-marker--restaurant .foodie-google-marker__pin {
+  font-size: 17px;
+}
+
+.foodie-map-marker--customer .foodie-map-marker__pin {
+  background: #2563eb;
+}
+
+.foodie-map-marker--partner .foodie-map-marker__pin {
+  background: #16a34a;
+  font-size: 19px;
+}
+
+.foodie-map-marker--place .foodie-map-marker__pin {
+  width: 26px;
+  height: 26px;
+  border-width: 2px;
+  background: #475569;
+  font-size: 15px;
+}
+
+.foodie-map-marker--selected .foodie-map-marker__pin {
+  width: 40px;
+  height: 40px;
+  background: #f97316;
+  font-size: 20px;
+}
+
+.foodie-google-marker {
+  position: relative;
+  display: grid;
+  min-width: 34px;
+  min-height: 34px;
+  justify-items: center;
+  cursor: pointer;
+}
+
+.foodie-google-marker__pin {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 9999px;
+  background: #ea580c;
+  color: white;
+  font: 800 13px/1 Arial, sans-serif;
+  box-shadow: 0 3px 12px rgb(17 24 39 / 30%);
+}
+
+.foodie-google-marker--customer .foodie-google-marker__pin {
+  background: #2563eb;
+}
+
+.foodie-google-marker--partner .foodie-google-marker__pin {
+  background: #16a34a;
+  font-size: 19px;
+}
+
+.foodie-google-marker--place .foodie-google-marker__pin {
+  width: 26px;
+  height: 26px;
+  border: 2px solid white;
+  background: #475569;
+  font-size: 15px;
+}
+
+.foodie-google-marker--selected .foodie-google-marker__pin {
+  width: 40px;
+  height: 40px;
+  background: #f97316;
+  font-size: 20px;
+}
+
+.foodie-google-marker__label,
+.foodie-map-marker__label {
+  position: absolute;
+  top: 31px;
+  left: 50%;
+  max-width: 150px;
+  overflow: hidden;
+  border: 1px solid rgb(249 115 22 / 20%);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 96%);
+  padding: 2px 7px;
+  color: #292524;
+  font: 700 10px/1.35 Arial, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 1px 5px rgb(17 24 39 / 18%);
+  transform: translateX(-50%);
+}
+
+.food-card-enter {
+  animation: food-card-enter 320ms ease-out both;
+}
+
+@keyframes food-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes home-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes home-food-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+.home-fade-up {
+  animation: home-fade-up 700ms ease-out both;
+}
+
+.home-food-float {
+  animation: home-food-float 6s ease-in-out infinite;
+}
+
+.home-food-float-slow {
+  animation-delay: -2.5s;
+}
+
+.home-search-submit {
+  min-width: 64px;
+  border: 0;
+  background-color: #ff5a00;
+  color: #fff;
+  font-weight: 700;
+}
+
+.home-search-submit:hover {
+  background-color: #e94f00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-fade-up,
+  .home-food-float,
+  .food-card-enter {
+    animation: none;
+  }
+}
