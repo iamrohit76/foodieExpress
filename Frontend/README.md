@@ -17,7 +17,12 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Location details
 
-The current frontend uses address fields for checkout, restaurant management,
-and order tracking; it does not load an interactive mapping provider or require
-a browser map API key. Existing saved coordinate data is retained for
-compatibility but is not displayed as a map.
+Checkout delivery selection and saved order locations use Leaflet with
+OpenStreetMap tiles and Nominatim geocoding. No Google Maps API key or
+environment variable is required. The map displays OpenStreetMap attribution;
+keep it visible and follow the
+[tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and
+[Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
+Geocoding requests are serialized and rate-limited to at most one per second.
+The map requires an internet connection. Browser geolocation requires
+permission and a secure context (HTTPS, or localhost during development).

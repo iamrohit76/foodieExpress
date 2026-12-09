@@ -159,9 +159,19 @@ const customerSchema = new mongoose.Schema(
       required: true,
     },
 
+    area: {
+      type: String,
+      default: "",
+    },
+
     city: {
       type: String,
       required: true,
+    },
+
+    state: {
+      type: String,
+      default: "",
     },
 
     pincode: {

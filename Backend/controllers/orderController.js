@@ -29,11 +29,17 @@ export const createOrder = async (req, res) => {
     // Check customer details
     if (
       !customer ||
-      !customer.name ||
-      !customer.phone ||
-      !customer.address ||
-      !customer.city ||
-      !customer.pincode
+      typeof customer.name !== "string" ||
+      !customer.name.trim() ||
+      typeof customer.phone !== "string" ||
+      typeof customer.address !== "string" ||
+      !customer.address.trim() ||
+      (customer.area !== undefined && typeof customer.area !== "string") ||
+      typeof customer.city !== "string" ||
+      !customer.city.trim() ||
+      typeof customer.state !== "string" ||
+      !customer.state.trim() ||
+      typeof customer.pincode !== "string"
     ) {
       return res.status(400).json({
         success: false,
@@ -59,14 +65,10 @@ export const createOrder = async (req, res) => {
 
     const deliveryCoordinates = normalizeCoordinates(customer.coordinates);
 
-    if (
-      customer.coordinates !== undefined &&
-      customer.coordinates !== null &&
-      deliveryCoordinates === undefined
-    ) {
+    if (!deliveryCoordinates) {
       return res.status(400).json({
         success: false,
-        message: "Please provide valid delivery coordinates.",
+        message: "Please select a valid delivery location.",
       });
     }
 
@@ -108,7 +110,7 @@ export const createOrder = async (req, res) => {
       isAvailable: true,
     }).populate(
       "restaurantId",
-      "name location address coordinates deliveryTime"
+      "name location address deliveryTime"
     );
 
     if (foods.length !== new Set(foodIds).size) {
@@ -150,14 +152,10 @@ export const createOrder = async (req, res) => {
 
       if (!restaurant?._id) return;
 
-      const coordinates = normalizeCoordinates(restaurant.coordinates);
-
       restaurantStopsById.set(String(restaurant._id), {
         restaurantId: restaurant._id,
         name: restaurant.name,
         location: restaurant.address || restaurant.location || "",
-        coordinates:
-          coordinates === undefined ? null : coordinates,
         deliveryTime: restaurant.deliveryTime || "",
       });
     });
@@ -189,7 +187,9 @@ export const createOrder = async (req, res) => {
         name: customer.name.trim(),
         phone: customer.phone,
         address: customer.address.trim(),
+        area: customer.area?.trim() || "",
         city: customer.city.trim(),
+        state: customer.state.trim(),
         pincode: customer.pincode,
         coordinates: deliveryCoordinates,
       },
@@ -260,7 +260,7 @@ export const getTrackingDetails = async (req, res) => {
     }
 
     const order = await Order.findOne(query).select(
-      "customer.name customer.phone customer.address customer.city customer.pincode customer.coordinates items totalAmount originalAmount totalDiscount deliveryFee paymentMethod paymentStatus orderStatus tracking createdAt updatedAt"
+      "customer.name customer.phone customer.address customer.area customer.city customer.state customer.pincode customer.coordinates items totalAmount originalAmount totalDiscount deliveryFee paymentMethod paymentStatus orderStatus tracking createdAt updatedAt"
     );
 
     if (!order) {
@@ -350,6 +350,13 @@ export const updateCustomerDeliveryLocation = async (req, res) => {
       });
     }
 
+    if (order.customer.coordinates) {
+      return res.status(409).json({
+        success: false,
+        message: "The delivery location is fixed for this order.",
+      });
+    }
+
     order.customer.coordinates = coordinates;
     await order.save();
     emitTrackingUpdate(io, order);
@@ -394,7 +401,7 @@ export const getOrderById = async (req, res) => {
       _id: id,
       "customer.phone": phone,
     }).select(
-      "customer.name customer.phone customer.address customer.city customer.pincode items totalAmount originalAmount totalDiscount deliveryFee paymentMethod paymentStatus orderStatus createdAt"
+      "customer.name customer.phone customer.address customer.area customer.city customer.state customer.pincode customer.coordinates items totalAmount originalAmount totalDiscount deliveryFee paymentMethod paymentStatus orderStatus createdAt"
     );
 
     if (!order) {
@@ -677,7 +684,7 @@ export const getMyOrderById = async (req, res) => {
         },
       ],
     }).select(
-      "customer.name customer.phone customer.address customer.city customer.pincode items totalAmount originalAmount totalDiscount deliveryFee paymentMethod paymentStatus orderStatus createdAt"
+      "customer.name customer.phone customer.address customer.area customer.city customer.state customer.pincode customer.coordinates items totalAmount originalAmount totalDiscount deliveryFee paymentMethod paymentStatus orderStatus createdAt"
     );
 
     if (!order) {

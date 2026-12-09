@@ -15,6 +15,7 @@ import {
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { useAuth } from "../context/AuthContext";
+import DeliveryLocationMap from "../components/maps/DeliveryLocationMap";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -423,10 +424,34 @@ const MyOrders = () => {
                         </p>
 
                         <p className="mt-2 text-sm text-gray-600">
-                          {order.customer?.address},{" "}
-                          {order.customer?.city},{" "}
-                          {order.customer?.pincode}
+                          {[
+                            order.customer?.address,
+                            order.customer?.city,
+                            order.customer?.state,
+                            order.customer?.pincode,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
                         </p>
+                        {order.customer?.area && (
+                          <p className="mt-1 text-sm text-gray-500">
+                            Area: {order.customer.area}
+                          </p>
+                        )}
+                        {order.orderStatus === "Delivered" &&
+                          order.customer?.coordinates?.lat != null &&
+                          order.customer?.coordinates?.lng != null && (
+                            <div className="mt-4 max-w-md">
+                              <p className="mb-2 text-sm font-semibold text-green-700">
+                                Your order was delivered to this location.
+                              </p>
+                              <DeliveryLocationMap
+                                location={order.customer.coordinates}
+                                readOnly
+                                height={220}
+                              />
+                            </div>
+                          )}
 
                         <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">
                           <Phone size={15} />

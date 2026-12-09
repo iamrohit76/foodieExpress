@@ -15,6 +15,7 @@ import {
 
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import DeliveryLocationMap from "../components/maps/DeliveryLocationMap";
 
 function OrderSuccess() {
     const location = useLocation();
@@ -272,10 +273,20 @@ function OrderSuccess() {
                                         </p>
 
                                         <p className="mt-1 text-sm leading-relaxed text-gray-500">
-                                            {order.customer?.address},
-                                            {" "}{order.customer?.city},
-                                            {" "}{order.customer?.pincode}
+                                            {[
+                                                order.customer?.address,
+                                                order.customer?.city,
+                                                order.customer?.state,
+                                                order.customer?.pincode,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(", ")}
                                         </p>
+                                        {order.customer?.area && (
+                                            <p className="mt-1 text-sm text-gray-500">
+                                                Area: {order.customer.area}
+                                            </p>
+                                        )}
                                     </div>
 
                                 </div>
@@ -292,6 +303,24 @@ function OrderSuccess() {
                                     </p>
 
                                 </div>
+
+                                {order.customer?.coordinates?.lat != null &&
+                                    order.customer?.coordinates?.lng != null && (
+                                        <div className="mt-6">
+                                            <h4 className="mb-3 font-semibold text-gray-800">
+                                                Confirmed Delivery Location
+                                            </h4>
+                                            <DeliveryLocationMap
+                                                location={order.customer.coordinates}
+                                                readOnly
+                                                height={240}
+                                            />
+                                            <p className="mt-2 font-mono text-xs text-gray-500">
+                                                {Number(order.customer.coordinates.lat).toFixed(6)},{" "}
+                                                {Number(order.customer.coordinates.lng).toFixed(6)}
+                                            </p>
+                                        </div>
+                                    )}
 
                             </div>
 

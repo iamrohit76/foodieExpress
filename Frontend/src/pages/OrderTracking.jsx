@@ -21,6 +21,7 @@ import {
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import { useAuth } from "../context/AuthContext";
+import DeliveryLocationMap from "../components/maps/DeliveryLocationMap";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -698,10 +699,20 @@ function OrderTracking() {
                       </p>
 
                       <p className="text-sm text-gray-500">
-                        {order.customer?.address},{" "}
-                        {order.customer?.city},{" "}
-                        {order.customer?.pincode}
+                        {[
+                          order.customer?.address,
+                          order.customer?.city,
+                          order.customer?.state,
+                          order.customer?.pincode,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
                       </p>
+                      {order.customer?.area && (
+                        <p className="mt-1 text-sm text-gray-500">
+                          Area: {order.customer.area}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -721,6 +732,22 @@ function OrderTracking() {
                     </p>
                   </div>
                 </div>
+
+                {order.customer?.coordinates?.lat != null &&
+                  order.customer?.coordinates?.lng != null && (
+                    <div className="mt-5">
+                      {order.orderStatus === "Delivered" && (
+                        <p className="mb-2 text-sm font-semibold text-green-700">
+                          Your order was delivered to this location.
+                        </p>
+                      )}
+                      <DeliveryLocationMap
+                        location={order.customer.coordinates}
+                        readOnly
+                        height={240}
+                      />
+                    </div>
+                  )}
 
                 {/* Payment Information */}
                 <div className="mt-6 border-t pt-5">

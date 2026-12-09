@@ -129,6 +129,22 @@ button {
   transform: rotate(45deg);
 }
 
+.delivery-location-marker {
+  border: 0;
+  background: transparent;
+}
+
+.delivery-location-marker__dot {
+  display: block;
+  width: 24px;
+  height: 24px;
+  transform: rotate(-45deg);
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 0;
+  background: #f97316;
+  box-shadow: 0 3px 12px rgb(17 24 39 / 30%);
+}
+
 .restaurant-map-marker,
 .restaurant-coordinate-marker {
   display: grid;

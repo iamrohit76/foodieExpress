@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   ShieldCheck,
   RefreshCw,
+  CheckCircle2,
 } from "lucide-react";
 
 import Navbar from "../components/layout/Navbar";
@@ -16,6 +17,7 @@ import Footer from "../components/layout/Footer";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
 import { getFoodPricing } from "../utils/discounts";
+import DeliveryLocationMap from "../components/maps/DeliveryLocationMap";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_URL || "http://localhost:5000"
@@ -39,12 +41,41 @@ function Checkout() {
     name: customer?.name || "",
     phone: customer?.phone || "",
     address: "",
+    area: "",
     city: "",
+    state: "",
     pincode: "",
   });
 
+  const [selectedLocation, setSelectedLocation] = useState(null);
+  const [locationConfirmed, setLocationConfirmed] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleLocationChange = (location) => {
+    const coordinatesChanged =
+      !selectedLocation ||
+      selectedLocation.lat !== location.lat ||
+      selectedLocation.lng !== location.lng;
+    setSelectedLocation(location);
+    setLocationConfirmed(false);
+    setFormData((previous) => ({
+      ...previous,
+      ...(coordinatesChanged
+        ? { address: "", area: "", city: "", state: "", pincode: "" }
+        : {}),
+      ...(location.address !== undefined
+        ? { address: location.address }
+        : {}),
+      ...(location.area !== undefined ? { area: location.area } : {}),
+      ...(location.city !== undefined ? { city: location.city } : {}),
+      ...(location.state !== undefined ? { state: location.state } : {}),
+      ...(location.pincode !== undefined
+        ? { pincode: location.pincode }
+        : {}),
+    }));
+    setError("");
+  };
 
   // Handle input changes
   const handleChange = (e) => {
@@ -66,6 +97,9 @@ function Checkout() {
       [name]: updatedValue,
     }));
 
+    if (["address", "area", "city", "state", "pincode"].includes(name)) {
+      setLocationConfirmed(false);
+    }
     setError("");
   };
 
@@ -89,6 +123,18 @@ function Checkout() {
 
     if (!/^\d{6}$/.test(formData.pincode)) {
       return "Please enter a valid 6-digit PIN code.";
+    }
+
+    if (!formData.state.trim()) {
+      return "Please enter your state.";
+    }
+
+    if (!selectedLocation) {
+      return "Please select your delivery location on the map.";
+    }
+
+    if (!locationConfirmed) {
+      return "Please confirm your delivery location before placing the order.";
     }
 
     return "";
@@ -132,8 +178,14 @@ function Checkout() {
             name: formData.name.trim(),
             phone: formData.phone,
             address: formData.address.trim(),
+            area: formData.area.trim(),
             city: formData.city.trim(),
+            state: formData.state.trim(),
             pincode: formData.pincode,
+            coordinates: {
+              lat: selectedLocation.lat,
+              lng: selectedLocation.lng,
+            },
           },
 
           items: cartItems.map((item) => ({
@@ -214,7 +266,7 @@ function Checkout() {
             </h1>
 
             <p className="mt-2 text-gray-500">
-              Enter your delivery details to complete your order.
+              Enter your delivery details and select a delivery point to complete your order.
             </p>
 
           </div>
@@ -275,6 +327,99 @@ function Checkout() {
                       </p>
                     </div>
 
+                  </div>
+
+                  <div className="mb-7 space-y-4">
+                    <DeliveryLocationMap
+                      location={selectedLocation}
+                      onLocationChange={handleLocationChange}
+                    />
+
+                    <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-4">
+                      <h3 className="font-semibold text-gray-900">
+                        Selected Delivery Location
+                      </h3>
+                      {selectedLocation ? (
+                        <>
+                          <dl className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                            <div className="sm:col-span-2">
+                              <dt className="text-gray-500">Full address</dt>
+                              <dd className="font-medium text-gray-800">
+                                {formData.address || "Address not available"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-gray-500">Area / locality</dt>
+                              <dd className="font-medium text-gray-800">
+                                {formData.area || "Not available"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-gray-500">City</dt>
+                              <dd className="font-medium text-gray-800">
+                                {formData.city || "Not available"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-gray-500">State</dt>
+                              <dd className="font-medium text-gray-800">
+                                {formData.state || "Not available"}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-gray-500">PIN code</dt>
+                              <dd className="font-medium text-gray-800">
+                                {formData.pincode || "Not available"}
+                              </dd>
+                            </div>
+                            <div className="sm:col-span-2">
+                              <dt className="text-gray-500">Coordinates</dt>
+                              <dd className="font-mono text-xs text-gray-700">
+                                {Number(selectedLocation.lat).toFixed(6)},{" "}
+                                {Number(selectedLocation.lng).toFixed(6)}
+                              </dd>
+                            </div>
+                          </dl>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (
+                                !formData.address.trim() ||
+                                !formData.city.trim() ||
+                                !formData.state.trim() ||
+                                !/^\d{6}$/.test(formData.pincode)
+                              ) {
+                                setError(
+                                  "Complete the address, city, state, and PIN code before confirming."
+                                );
+                                setLocationConfirmed(false);
+                                return;
+                              }
+                              setError("");
+                              setLocationConfirmed(true);
+                            }}
+                            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 font-semibold text-white transition hover:bg-orange-600"
+                          >
+                            <CheckCircle2 size={18} />
+                            Confirm Delivery Location
+                          </button>
+                          {locationConfirmed && (
+                            <p
+                              role="status"
+                              className="mt-3 flex items-center gap-2 text-sm font-medium text-green-700"
+                            >
+                              <CheckCircle2 size={17} />
+                              Your delivery location has been selected successfully.
+                            </p>
+                          )}
+                        </>
+                      ) : (
+                        <p className="mt-1 text-sm text-gray-600">
+                          Search for an address, use your current location, or
+                          click the map to select your delivery point.
+                        </p>
+                      )}
+                    </div>
                   </div>
 
                   <div className="space-y-5">
@@ -367,6 +512,26 @@ function Checkout() {
                       />
                     </div>
 
+                    <div>
+                      <label
+                        htmlFor="area"
+                        className="mb-2 block font-medium text-gray-700"
+                      >
+                        Area / Locality
+                      </label>
+
+                      <input
+                        id="area"
+                        type="text"
+                        name="area"
+                        value={formData.area}
+                        onChange={handleChange}
+                        placeholder="Enter area or locality"
+                        maxLength={120}
+                        className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                      />
+                    </div>
+
                     {/* City and Pincode */}
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
@@ -386,6 +551,28 @@ function Checkout() {
                           onChange={handleChange}
                           placeholder="Enter city"
                           autoComplete="address-level2"
+                          maxLength={100}
+                          required
+                          className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="state"
+                          className="mb-2 block font-medium text-gray-700"
+                        >
+                          State
+                        </label>
+
+                        <input
+                          id="state"
+                          type="text"
+                          name="state"
+                          value={formData.state}
+                          onChange={handleChange}
+                          placeholder="Enter state"
+                          autoComplete="address-level1"
                           maxLength={100}
                           required
                           className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100"

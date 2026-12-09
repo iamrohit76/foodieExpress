@@ -108,3 +108,32 @@ test("clears restaurant coordinates when update receives null", async () => {
   assert.equal(mockRestaurant.coordinates, null);
   assert.equal(mockRestaurant.geoLocation, undefined);
 });
+
+test("updates restaurant details without requiring or clearing saved coordinates", async () => {
+  const originalFindById = Restaurant.findById;
+  const savedCoordinates = { lat: 12.9716, lng: 77.5946 };
+  const mockRestaurant = {
+    _id: new mongoose.Types.ObjectId(),
+    coordinates: savedCoordinates,
+    async save() {
+      return this;
+    },
+  };
+  Restaurant.findById = async () => mockRestaurant;
+
+  const response = createResponse();
+  try {
+    await updateRestaurant(
+      {
+        params: { id: String(mockRestaurant._id) },
+        body: { name: "Updated Restaurant", location: "Bengaluru" },
+      },
+      response
+    );
+  } finally {
+    Restaurant.findById = originalFindById;
+  }
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(mockRestaurant.coordinates, savedCoordinates);
+});

@@ -5,8 +5,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Crosshair,
-  ExternalLink,
   Eye,
   EyeOff,
   Filter,
@@ -38,8 +36,6 @@ const initialForm = {
   city: "",
   state: "",
   pincode: "",
-  lat: "",
-  lng: "",
   image: "",
   isActive: true,
 };
@@ -128,16 +124,6 @@ const AdminRestaurantManagement = () => {
       city: restaurant.city || "",
       state: restaurant.state || "",
       pincode: restaurant.pincode || "",
-      lat:
-        restaurant.coordinates?.lat !== undefined &&
-        restaurant.coordinates?.lat !== null
-          ? String(restaurant.coordinates.lat)
-          : "",
-      lng:
-        restaurant.coordinates?.lng !== undefined &&
-        restaurant.coordinates?.lng !== null
-          ? String(restaurant.coordinates.lng)
-          : "",
       image: restaurant.image || "",
       isActive: restaurant.isActive ?? true,
     });
@@ -151,27 +137,6 @@ const AdminRestaurantManagement = () => {
     setEditingId(null);
     setModalError("");
     setForm(initialForm);
-  };
-
-  const handleUseCurrentCoordinates = () => {
-    if (!navigator.geolocation) {
-      setModalError("Geolocation is not supported in this browser.");
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setForm((previous) => ({
-          ...previous,
-          lat: position.coords.latitude.toFixed(6),
-          lng: position.coords.longitude.toFixed(6),
-        }));
-        setModalError("");
-      },
-      () => {
-        setModalError("Unable to retrieve current location from browser.");
-      }
-    );
   };
 
   const handleSubmit = async (e) => {
@@ -214,34 +179,6 @@ const AdminRestaurantManagement = () => {
         throw new Error("Enter a valid 6-digit PIN code.");
       }
 
-      const latTrimmed = String(form.lat ?? "").trim();
-      const lngTrimmed = String(form.lng ?? "").trim();
-      let coordinatesPayload;
-
-      if (latTrimmed === "" && lngTrimmed === "") {
-        coordinatesPayload = editingId ? null : undefined;
-      } else if (latTrimmed === "" || lngTrimmed === "") {
-        throw new Error(
-          "Please enter both latitude and longitude, or leave both blank."
-        );
-      } else {
-        const latNum = Number(latTrimmed);
-        const lngNum = Number(lngTrimmed);
-        if (
-          !Number.isFinite(latNum) ||
-          !Number.isFinite(lngNum) ||
-          latNum < -90 ||
-          latNum > 90 ||
-          lngNum < -180 ||
-          lngNum > 180
-        ) {
-          throw new Error(
-            "Coordinates must be valid (latitude -90 to 90, longitude -180 to 180)."
-          );
-        }
-        coordinatesPayload = { lat: latNum, lng: lngNum };
-      }
-
       const restaurantData = {
         name: form.name.trim(),
         description: form.description.trim(),
@@ -259,9 +196,6 @@ const AdminRestaurantManagement = () => {
         rating: Number(form.rating) || 0,
         deliveryFee:
           form.deliveryFee === "" ? null : Number(form.deliveryFee),
-        ...(coordinatesPayload !== undefined
-          ? { coordinates: coordinatesPayload }
-          : {}),
       };
 
       const wasEditing = Boolean(editingId);
@@ -391,20 +325,6 @@ const AdminRestaurantManagement = () => {
     return (total / rated.length).toFixed(1);
   }, [restaurants]);
 
-  const hasValidPreviewCoords = useMemo(() => {
-    if (!String(form.lat).trim() || !String(form.lng).trim()) return false;
-    const lat = Number(form.lat);
-    const lng = Number(form.lng);
-    return (
-      Number.isFinite(lat) &&
-      Number.isFinite(lng) &&
-      lat >= -90 &&
-      lat <= 90 &&
-      lng >= -180 &&
-      lng <= 180
-    );
-  }, [form.lat, form.lng]);
-
   const clearFilters = () => {
     setSearchTerm("");
     setStatusFilter("All");
@@ -415,7 +335,7 @@ const AdminRestaurantManagement = () => {
   return (
     <AdminLayout
       title="Restaurant Management"
-      subtitle="Manage partner restaurants, locations, fees, and active visibility"
+      subtitle="Manage partner restaurants, service areas, fees, and active visibility"
       searchValue={searchTerm}
       onSearchChange={(val) => {
         setSearchTerm(val);
@@ -742,13 +662,6 @@ const AdminRestaurantManagement = () => {
                           <p className="mt-0.5 max-w-xs truncate text-xs text-gray-500">
                             {restaurant.address || restaurant.location}
                           </p>
-                          {restaurant.coordinates?.lat != null &&
-                            restaurant.coordinates?.lng != null && (
-                              <p className="mt-0.5 font-mono text-[11px] text-gray-400">
-                                {restaurant.coordinates.lat.toFixed(4)},{" "}
-                                {restaurant.coordinates.lng.toFixed(4)}
-                              </p>
-                            )}
                         </td>
 
                         <td className="px-5 py-4 text-gray-600">
@@ -866,7 +779,7 @@ const AdminRestaurantManagement = () => {
                   {editingId ? "Edit Restaurant" : "Add Restaurant"}
                 </h2>
                 <p className="mt-0.5 text-xs text-gray-500">
-                  Configure restaurant details, delivery parameters, and location pin
+                  Configure restaurant details, service area, and delivery parameters
                 </p>
               </div>
               <button
@@ -1014,20 +927,12 @@ const AdminRestaurantManagement = () => {
                 )}
               </div>
 
-              {/* Location & Coordinates */}
+              {/* Address and Service Area */}
               <div className="border-t border-gray-100 pt-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="mb-3">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                    Location & Map Coordinates
+                    Address and Service Area
                   </h3>
-                  <button
-                    type="button"
-                    onClick={handleUseCurrentCoordinates}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-600 hover:bg-orange-100"
-                  >
-                    <Crosshair size={13} />
-                    Use Current Coordinates
-                  </button>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1099,37 +1004,6 @@ const AdminRestaurantManagement = () => {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
-                        Latitude
-                      </label>
-                      <input
-                        type="number"
-                        step="any"
-                        name="lat"
-                        value={form.lat}
-                        onChange={handleChange}
-                        placeholder="12.9716"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
-                        Longitude
-                      </label>
-                      <input
-                        type="number"
-                        step="any"
-                        name="lng"
-                        value={form.lng}
-                        onChange={handleChange}
-                        placeholder="77.5946"
-                        className="w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-                      />
-                    </div>
-                  </div>
-
                   <div className="sm:col-span-2">
                     <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-gray-600">
                       Full Address
@@ -1145,25 +1019,6 @@ const AdminRestaurantManagement = () => {
                   </div>
                 </div>
 
-                {hasValidPreviewCoords && (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-xs text-gray-600">
-                    <span>
-                      Tracking Pin: {Number(form.lat).toFixed(5)},{" "}
-                      {Number(form.lng).toFixed(5)}
-                    </span>
-                    <a
-                      href={`https://www.google.com/maps?q=${encodeURIComponent(
-                        `${form.lat},${form.lng}`
-                      )}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-orange-600 hover:text-orange-700"
-                    >
-                      Verify on Google Maps
-                      <ExternalLink size={12} />
-                    </a>
-                  </div>
-                )}
               </div>
 
               <label className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm font-medium text-gray-800">
